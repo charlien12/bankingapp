@@ -1,2 +1,14 @@
 fastapi
 uvicorn
+pydantic-settings
+loguru
+sqlalchemy
+psycopg2-binary
+redis
+celery
+flower
+redisbeat
+jsonpickle
+fastapi-mail
+aiosmtplib
+email-validator

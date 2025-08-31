@@ -1,0 +1,58 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: bankdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: .
+    container_name: fastapi_app
+    restart: always
+    depends_on:
+      - postgres
+      - mailpit
+    environment:
+      DATABASE_URL: "postgresql://admin:admin@postgres:5432/bankdb"
+      MAIL_SERVER: "mailpit"        # 👈 use service name as host
+      MAIL_PORT: 1025
+      MAIL_FROM: "noreply@bankapp.com"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app     # Mount local backend folder into /app inside container
+      - /app/env   # Prevent overwriting venv folder if you create one
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "8080:80"
+    depends_on:
+      - postgres
+
+  mailpit:
+    image: axllent/mailpit
+    container_name: mailpit
+    restart: always
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    # No volumes needed unless you want persistence
+
+volumes:
+  postgres_data:
